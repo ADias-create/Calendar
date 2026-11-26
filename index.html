@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FAF8F3;
+    --paper-alt: #F2EEE5;
+    --ink: #262320;
+    --ink-soft: #5B564E;
+    --rule: #DAD3C4;
+
+    --macs-fg: #1F4B4A; --macs-bg: #DCEDEA;
+    --hst-fg:  #7A3B1E; --hst-bg:  #F3DFCF;
+    --ggf-fg:  #4A5A23; --ggf-bg:  #E6EAD5;
+    --ef-fg:   #8C2F2F; --ef-bg:   #F5DCDC;
+    --port-fg: #4A3B6B; --port-bg: #E6E0F0;
+    --ing-fg:  #26456B; --ing-bg:  #DCE6F2;
+    --filo-fg: #6B4E14; --filo-bg: #F0E4C8;
+    --adt-fg:  #4A4A46; --adt-bg:  #E8E6DE;
+
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1C1A17;
+      --paper-alt: #262320;
+      --ink: #F1EDE4;
+      --ink-soft: #B9B2A4;
+      --rule: #423D36;
+
+      --macs-fg: #9CD9D2; --macs-bg: #1F3835;
+      --hst-fg:  #E7B48C; --hst-bg:  #3A2A1F;
+      --ggf-fg:  #C3D19B; --ggf-bg:  #333A22;
+      --ef-fg:   #E9A8A0; --ef-bg:   #3C2323;
+      --port-fg: #C7B8E8; --port-bg: #332C42;
+      --ing-fg:  #A9C4E8; --ing-bg:  #22314A;
+      --filo-fg: #E4C97F; --filo-bg: #3A311A;
+      --adt-fg:  #CFCABE; --adt-bg:  #333029;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1C1A17;
+    --paper-alt: #262320;
+    --ink: #F1EDE4;
+    --ink-soft: #B9B2A4;
+    --rule: #423D36;
+
+    --macs-fg: #9CD9D2; --macs-bg: #1F3835;
+    --hst-fg:  #E7B48C; --hst-bg:  #3A2A1F;
+    --ggf-fg:  #C3D19B; --ggf-bg:  #333A22;
+    --ef-fg:   #E9A8A0; --ef-bg:   #3C2323;
+    --port-fg: #C7B8E8; --port-bg: #332C42;
+    --ing-fg:  #A9C4E8; --ing-bg:  #22314A;
+    --filo-fg: #E4C97F; --filo-bg: #3A311A;
+    --adt-fg:  #CFCABE; --adt-bg:  #333029;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 20px 72px;
+  }
+
+  header.title-block {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 40px);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .meta strong { color: var(--ink); font-weight: 600; }
+
+  .scroller {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 680px;
+  }
+  thead th {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 600;
+    font-size: 16px;
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--paper-alt);
+    border-bottom: 2px solid var(--ink);
+    border-right: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  thead th:first-child { width: 108px; }
+  thead th:last-child { border-right: none; }
+
+  tbody th {
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 500;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  tbody th span.period-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+    opacity: 0.75;
+  }
+
+  td {
+    padding: 8px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  td:last-child { border-right: none; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+
+  tr.lunch-row td, tr.lunch-row th {
+    background: var(--paper-alt);
+    height: 6px;
+    padding: 2px;
+    border-bottom: 1px solid var(--rule);
+  }
+  tr.lunch-row .lunch-label {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  .cell {
+    display: block;
+    border-radius: 6px;
+    padding: 8px 10px;
+    min-height: 46px;
+  }
+  .cell .subj {
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .cell .room {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+  .empty { min-height: 46px; }
+
+  .macs { color: var(--macs-fg); background: var(--macs-bg); }
+  .hst  { color: var(--hst-fg);  background: var(--hst-bg); }
+  .ggf  { color: var(--ggf-fg);  background: var(--ggf-bg); }
+  .ef   { color: var(--ef-fg);   background: var(--ef-bg); }
+  .port { color: var(--port-fg); background: var(--port-bg); }
+  .ing  { color: var(--ing-fg);  background: var(--ing-bg); }
+  .filo { color: var(--filo-fg); background: var(--filo-bg); }
+  .adt  { color: var(--adt-fg);  background: var(--adt-bg); }
+
+  .star { font-size: 11px; vertical-align: super; opacity: 0.8; }
+
+  footer {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    footer { grid-template-columns: 1fr 1fr; }
+  }
+  .legend, .note-box {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+  .legend h2, .note-box h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .legend ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .legend .code { font-weight: 600; width: 42px; flex: none; }
+  .legend .who { color: var(--ink-soft); }
+
+  .note-box p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+  }
+  .note-box p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="title-block">
+      <div>
+        <h1>Horário</h1>
+        <div class="meta">
+          <strong>Curso:</strong> Línguas e Humanidades &nbsp;·&nbsp;
+          <strong>Ano letivo:</strong> 2026/2027
+        </div>
+      </div>
+    </header>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>2.ª feira</th>
+            <th>3.ª feira</th>
+            <th>4.ª feira</th>
+            <th>5.ª feira</th>
+            <th>6.ª feira</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>08:30–09:30<span class="period-label">Manhã</span></th>
+            <td><span class="cell macs"><span class="subj">MACS<span class="star">*</span></span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell hst"><span class="subj">HST</span><span class="room">Sala 33</span></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="cell hst"><span class="subj">HST</span><span class="room">Sala 33</span></span></td>
+          </tr>
+          <tr>
+            <th>09:30–10:30</th>
+            <td><span class="cell macs"><span class="subj">MACS</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell port"><span class="subj">PORT</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ef"><span class="subj">EF</span><span class="room">Pavilhão</span></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="cell macs"><span class="subj">MACS</span><span class="room">Sala 33</span></span></td>
+          </tr>
+          <tr>
+            <th>10:45–11:45</th>
+            <td><span class="cell ef"><span class="subj">EF</span><span class="room">Pavilhão</span></span></td>
+            <td><span class="cell macs"><span class="subj">MACS</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell hst"><span class="subj">HST</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ing"><span class="subj">ING</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell macs"><span class="subj">MACS</span><span class="room">Sala 33</span></span></td>
+          </tr>
+          <tr>
+            <th>12:00–13:00</th>
+            <td><span class="cell ggf"><span class="subj">GGF</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ggf"><span class="subj">GGF</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell port"><span class="subj">PORT</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ing"><span class="subj">ING</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ggf"><span class="subj">GGF</span><span class="room">Sala 33</span></span></td>
+          </tr>
+          <tr class="lunch-row">
+            <th></th>
+            <td colspan="5" class="lunch-label">Intervalo de almoço</td>
+          </tr>
+          <tr>
+            <th>13:00–14:00<span class="period-label">Tarde</span></th>
+            <td><span class="empty"></span></td>
+            <td><span class="cell ggf"><span class="subj">GGF</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell port"><span class="subj">PORT</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell ggf"><span class="subj">GGF</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell adt"><span class="subj">ADT</span><span class="room">Sala 33</span></span></td>
+          </tr>
+          <tr>
+            <th>14:05–15:05</th>
+            <td><span class="empty"></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="empty"></span></td>
+          </tr>
+          <tr>
+            <th>15:20–16:20</th>
+            <td><span class="cell ing"><span class="subj">ING</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell filo"><span class="subj">FILO</span><span class="room">Sala 33</span></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="cell macs"><span class="subj">MACS</span><span class="room">Sala 33</span></span></td>
+            <td><span class="empty"></span></td>
+          </tr>
+          <tr>
+            <th>16:20–17:20</th>
+            <td><span class="cell hst"><span class="subj">HST</span><span class="room">Sala 33</span></span></td>
+            <td><span class="cell filo"><span class="subj">FILO</span><span class="room">Sala 33</span></span></td>
+            <td><span class="empty"></span></td>
+            <td><span class="cell hst"><span class="subj">HST</span><span class="room">Sala 33</span></span></td>
+            <td><span class="empty"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <div class="legend">
+        <h2>Disciplinas</h2>
+        <ul>
+          <li><span class="swatch macs"></span><span class="code">MACS</span><span class="who">Mat. Aplicada às Ciências Sociais</span></li>
+          <li><span class="swatch hst"></span><span class="code">HST</span><span class="who">História A</span></li>
+          <li><span class="swatch ggf"></span><span class="code">GGF</span><span class="who">Geografia A</span></li>
+          <li><span class="swatch ef"></span><span class="code">EF</span><span class="who">Educação Física</span></li>
+          <li><span class="swatch port"></span><span class="code">PORT</span><span class="who">Português</span></li>
+          <li><span class="swatch ing"></span><span class="code">ING</span><span class="who">Inglês</span></li>
+          <li><span class="swatch filo"></span><span class="code">FILO</span><span class="who">Filosofia</span></li>
+          <li><span class="swatch adt"></span><span class="code">ADT</span><span class="who">Acomp. à Direção de Turma</span></li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h2>Notas</h2>
+        <p><span class="star">*</span> Bloco de MACS às 2.ª feira, 08:30–09:30: 1.º semestre, termina a 29 de janeiro. A partir de 1 de fevereiro (2.º semestre) esse tempo letivo passa a outro bloco, conforme indicado no documento original.</p>
+        <p>Todas as salas são a Sala 33, exceto Educação Física, que decorre no Pavilhão.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
